@@ -12,14 +12,14 @@ class DetectionEngine:
 
     def load_signature_rules(self):
         return {
-            "Syn Flood":{
+            "syn_flood":{
                 "Condition": lambda features:(
-                    features["TCP Flags"] == 2 and features["Packet Rate"] > 100
+                    features['tcp_flags'] == 2 and features['packet_rate'] > 100
                 )
             },
-            "Port Scan": {
+            "port_scan": {
                 "Condition": lambda features:(
-                    features["Packet Size"] < 100 and features["Packet Rate"] > 50
+                    features['packet_size'] < 100 and features['packet_rate'] > 50
                 )
             }
         }
@@ -33,23 +33,25 @@ class DetectionEngine:
         for rule_name, rule in self.signature_rules.items():
             if rule["Condition"](features):
                 threats.append({
-                    "Type": "Signature",
-                    "Rule": rule_name,
+                    "type": "signature",
+                    "rule": rule_name,
                     "Confidence": 1.0
                 })
         
         feature_vector = np.array([[
-            features["Packet Size"],
-            features["Packet Rate"],
-            features["Byte Rate"]
+            features['packet_size'],
+            features['packet_rate'],
+            features['byte_rate']
         ]])
+
+        self.train_anomaly_detector(feature_vector)
 
         anomaly_score = self.anomaly_detector.score_samples(feature_vector)[0]
         if anomaly_score < -0.5:
             threats.append({
-                "Type": "Anomaly",
-                "Score": anomaly_score,
-                "Confidence": min(1.0, abs(anomaly_score))
+                'type': "anomaly",
+                'score': anomaly_score,
+                'confidence': min(1.0, abs(anomaly_score))
             })
 
         return threats

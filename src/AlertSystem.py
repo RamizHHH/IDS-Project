@@ -4,7 +4,7 @@ from datetime import datetime
 
 class AlertSystem:
     def __init__(self, log_file="ids_alert.log"):
-        self.logger = logging.getLogger("IDS Alerts")
+        self.logger = logging.getLogger("ids_alerts")
         self.logger.setLevel(logging.INFO)
 
         handler = logging.FileHandler(log_file)
@@ -17,12 +17,12 @@ class AlertSystem:
 
     def generateAlert(self, threat, packet_info):
         alert = {
-            "TimeStamp": datetime.now().isoformat(),
-            "Threat Type": threat["Type"],
-            "Source IP": packet_info.get('source_ip'),
-            "Destination IP": packet_info.get('destination_ip'),
-            "Confidence": threat.get('confidence', 0.0),
-            "Details": threat
+            'timestamp': datetime.now().isoformat(),
+            'threat_type': threat["Type"],
+            'source_ip': packet_info.get('source_ip'),
+            'destination_ip': packet_info.get('destination_ip'),
+            'confidence': threat.get('confidence', 0.0),
+            'details': threat
         }
         
         self.logger.warning(json.dumps(alert))

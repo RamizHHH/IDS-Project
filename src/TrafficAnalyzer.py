@@ -8,10 +8,10 @@ class TrafficAnalyzer:
     def __init__(self):
         self.connections = defaultdict(list)
         self.flow_stats = defaultdict(lambda:{
-            "Packet Count": 0,
-            "Byte Count": 0,
-            "Start Time": None,
-            "Last Time": None
+            'packet_count': 0,
+            'byte_count': 0,
+            'start_time': None,
+            'last_time': None
         })
     
     def Analyze_Packet(self, packet):
@@ -24,22 +24,32 @@ class TrafficAnalyzer:
             flow_key = (ip_src, ip_dst, port_src, port_dst)
 
             stats = self.flow_stats[flow_key]
-            stats["Packet Count"] += 1
-            stats["Byte Count"] += len(packet)
+            stats['packet_count'] += 1
+            stats['byte_count'] += len(packet)
             current_time = packet.time
 
-            if not stats["Start Time"]:
-                stats["Start Time"] = current_time
-            stats["Last Time"] = current_time
+            if not stats['start_time']:
+                stats['start_time'] = current_time
+            stats['last_time'] = current_time
 
             return self.extract_features(packet, stats)
         
     def extract_features(self, packet, stats):
-        return{
-            "Packet Size": len(packet),
-            "Flow Duration": stats["Last Time"] - stats["Start Time"],
-            "Packet Rate": stats["Packet Count"] / (stats["Last Time"] - stats["Start Time"]),
-            "Byte Rate": stats["Byte Count"] / (stats["Last Time"] - stats["Start Time"]),
-            "TCP Flags": packet[TCP].flags,
-            "Window Size": packet[TCP].window
+
+        duration = stats['last_time'] - stats['start_time']
+
+        if duration <= 0:
+            packet_rate = 0
+            byte_rate = 0
+        else:
+            packet_rate = stats['packet_count'] / duration
+            byte_rate = stats['byte_count'] / duration
+
+        return {
+            "packet_size": len(packet),
+            "flow_duration": duration,
+            "packet_rate": packet_rate,
+            "byte_rate": byte_rate,
+            "tcp_flags": packet[TCP].flags,
+            "window_size": packet[TCP].window
         }
